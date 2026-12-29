@@ -1,0 +1,202 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+    id 'net.minecraftforge.gradle' version '[6.0.24,6.2)'
+    id 'idea'
+}
+
+tasks.named('wrapper', Wrapper).configure {
+    distributionType = Wrapper.DistributionType.BIN
+}
+
+base {
+    archivesName = "${mod_id}-${minecraft_version}-forge-${forge_version}"
+}
+
+// Minecraft 1.21.1 ships Java 21 to end users, so the mod targets Java 21.
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    withSourcesJar()
+}
+
+// Include generated resources
+sourceSets.main.resources { srcDir 'src/generated/main/resources' }
+
+sourceSets {
+    main {
+        java {
+            exclude 'com/skd/regaliaslotsapi/common/integration/emi/**'
+            exclude 'com/skd/regaliaslotsapi/common/integration/jei/**'
+            exclude 'com/skd/regaliaslotsapi/common/integration/rei/**'
+            exclude 'com/skd/regaliaslotsapi/compat/curios/LegacyCurioMigration.java'
+        }
+    }
+}
+sourceSets.main.java.exclude 'com/skd/regaliaslotsapi/compat/curios/LegacyCurioMigration.java'
+
+sourceSets.test {
+    compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+    runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+}
+
+minecraft {
+    // Forge 1.20.6+ uses Mojang official mappings at compile-time AND runtime, so no reobfuscation is needed.
+    mappings channel: 'official', version: minecraft_version
+    reobf = false
+    copyIdeResources = true
+
+    accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
+
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+
+            // Mixin requires either specifying the config via command line, or in the Manifest.
+            args "--mixin.config=${mod_id}.mixins.json"
+            args "--mixin.config=${mod_id}.neoforge.mixins.json"
+        }
+
+        client {
+            property 'forge.enabledGameTestNamespaces', mod_id
+        }
+
+        server {
+            property 'forge.enabledGameTestNamespaces', mod_id
+            args '--nogui'
+        }
+
+        gameTestServer {
+            property 'forge.enabledGameTestNamespaces', mod_id
+            mods {
+                "${mod_id}" {
+                    source sourceSets.main
+                }
+                regalia_slots_api_test {
+                    source sourceSets.test
+                }
+            }
+        }
+
+        data {
+            workingDirectory project.file('run-data')
+
+            args '--mod', mod_id, '--all', '--output', file('src/generated/main/resources/'), '--existing', file('src/main/resources/')
+        }
+    }
+}
+
+repositories {
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+}
+
+// Expand the declared replace properties in the Forge metadata resources.
+tasks.withType(ProcessResources).configureEach {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            forge_version          : forge_version,
+            forge_version_range    : forge_version_range,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            license                : license,
+            issues_url             : issues_url,
+            sources_url            : sources_url,
+            version                : version,
+            mod_author             : mod_author,
+            mod_description        : mod_description
+    ]
+    inputs.properties replaceProperties
+
+    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties
+    }
+}
+
+tasks.register('apiJar', Jar) {
+    archiveClassifier.set('api')
+    include 'com/skd/regaliaslotsapi/api/**/*'
+    from sourceSets.main.allSource
+    from sourceSets.main.output
+}
+
+sourcesJar {
+    from(rootProject.file("COPYING.LESSER"))
+    from(rootProject.file("README.md"))
+    from(rootProject.file("CHANGELOG.md"))
+}
+
+tasks.named('jar', Jar).configure {
+    manifest {
+        attributes([
+                'Specification-Title'     : mod_id,
+                'Specification-Vendor'    : mod_author,
+                'Specification-Version'   : '1',
+                'Implementation-Title'    : project.name,
+                'Implementation-Version'  : project.jar.archiveVersion,
+                'Implementation-Vendor'   : mod_author,
+                // Add the Mixin configs to the manifest so Mixin detects the mod at runtime.
+                'MixinConfigs'            : "${mod_id}.mixins.json,${mod_id}.neoforge.mixins.json"
+        ])
+    }
+    from(rootProject.file("COPYING.LESSER"))
+    from(rootProject.file("README.md"))
+    from(rootProject.file("CHANGELOG.md"))
+}
+
+artifacts {
+    archives apiJar
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+    }
+}
+
+publishing {
+
+    publications {
+        mavenJava(MavenPublication) {
+            artifactId base.archivesName.get()
+            artifact jar
+            artifact apiJar
+            artifact sourcesJar
+        }
+    }
+
+    repositories {
+        maven {
+            url = "${System.getenv('MAVEN_URL')}"
+            credentials {
+                username = "${System.getenv('MAVEN_USER')}"
+                password = "${System.getenv('MAVEN_PASSWORD')}"
+            }
+        }
+    }
+}
+
+// Merge the resources and compiled classes into the same directory. This is required so that
+// FML can discover the mod (mods.toml together with the annotated @Mod classes) from a single
+// output directory when running the development runs.
+sourceSets.each { sourceSet ->
+    def dir = layout.buildDirectory.dir("sourcesSets/$sourceSet.name")
+    sourceSet.output.resourcesDir = dir
+    sourceSet.java.destinationDirectory = dir
+    // Both tasks write to the same directory and processResources may clean files recorded from an
+    // earlier build, classes included. Run it before compileJava, or the jar can end up without classes.
+    tasks.named(sourceSet.compileJavaTaskName).configure {
+        dependsOn(tasks.named(sourceSet.processResourcesTaskName))
+    }
+}
