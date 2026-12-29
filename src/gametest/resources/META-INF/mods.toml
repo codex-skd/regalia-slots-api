@@ -1,0 +1,14 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="LGPL-3.0-or-later"
+[[mods]]
+modId="regalia_slots_api_gametest"
+version="1"
+displayName="Regalia Slots API Game Tests"
+description="Game tests for Regalia Slots API. Never shipped."
+[[dependencies.regalia_slots_api_gametest]]
+    modId="regalia_slots_api"
+    mandatory=true
+    versionRange="[0,)"
+    ordering="AFTER"
+    side="BOTH"
