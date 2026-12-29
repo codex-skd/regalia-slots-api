@@ -1,0 +1,29 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="LGPL-3.0-or-later"
+[[mods]]
+modId="regalia_slots_api_test"
+version="1"
+displayName="Regalia Slots API Test Mod"
+authors="skd"
+description='''
+Test mod for Regalia Slots API
+'''
+[[dependencies.regalia_slots_api_test]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1.249,)"
+    ordering="NONE"
+    side="BOTH"
+[[dependencies.regalia_slots_api_test]]
+    modId="minecraft"
+    type="required"
+    versionRange="[1.21.1,1.22)"
+    ordering="NONE"
+    side="BOTH"
+[[dependencies.regalia_slots_api_test]]
+    modId="regalia_slots_api"
+    type="required"
+    versionRange="[1,)"
+    ordering="NONE"
+    side="BOTH"
