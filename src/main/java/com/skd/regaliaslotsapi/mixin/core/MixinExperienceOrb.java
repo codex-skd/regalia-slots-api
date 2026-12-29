@@ -1,0 +1,42 @@
+/*
+ * Copyright (c) 2018-2024 C4
+ *
+ * This file is part of Curios, a mod made for Minecraft.
+ *
+ * Curios is free software: you can redistribute it and/or modify it
+ * under the terms of the GNU Lesser General Public License as published
+ * by the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Curios is distributed in the hope that it will be useful, but
+ * WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public
+ * License along with Curios.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ */
+
+package com.skd.regaliaslotsapi.mixin.core;
+
+import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.player.Player;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import com.skd.regaliaslotsapi.common.event.RegaliaSlotsApiEventHandler;
+
+@Mixin(ExperienceOrb.class)
+public abstract class MixinExperienceOrb {
+
+  @Inject(method = "playerTouch", at = @At("HEAD"), cancellable = true)
+  private void regaliaslotsapi$playerXPPickUp(Player player, CallbackInfo ci) {
+    if (!player.level().isClientSide && player.takeXpDelay == 0) {
+      if (RegaliaSlotsApiEventHandler.INSTANCE.playerXPPickUp(player, (ExperienceOrb) (Object) this)) {
+        ci.cancel();
+      }
+    }
+  }
+}

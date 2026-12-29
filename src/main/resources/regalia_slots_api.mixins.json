@@ -1,0 +1,23 @@
+{
+  "required": true,
+  "package": "com.skd.regaliaslotsapi.mixin.core",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "AccessorEntity",
+    "MixinLivingEntityAttachments",
+    "MixinRegaliaSlotsApiTriggers",
+    "MixinRegaliaSlotsApiTriggersEquip",
+    "MixinLivingEntityConstruct",
+    "MixinLivingEntityDrops",
+    "MixinExperienceOrb",
+    "MixinServerPlayerGameMode",
+    "MixinBlockExperience",
+    "MixinEnderMan",
+    "MixinServerLevelTick"
+  ],
+  "client": [
+    "client.MixinClientLevelTick",
+    "client.MixinItemStackTooltip"
+  ],
+  "minVersion": "0.8"
+}

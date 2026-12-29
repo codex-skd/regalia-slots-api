@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "regalia_slots_api_gametest",
+  "version": "1.0.0",
+  "name": "Regalia Slots API Game Tests",
+  "description": "Game tests for Regalia Slots API",
+  "authors": [
+    "skd"
+  ],
+  "license": "LGPL-3.0-or-later",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.skd.regaliaslotsapi.gametest.DynamicSlotsGameTests"
+    ],
+    "fabric-gametest": [
+      "com.skd.regaliaslotsapi.gametest.DynamicSlotsGameTests"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "regalia_slots_api": "*"
+  }
+}
