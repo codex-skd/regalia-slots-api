@@ -1,0 +1,32 @@
+{
+  "required": true,
+  "package": "com.skd.regaliaslotsapi.mixin.core",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "AccessorEntity",
+    "MixinApplyBonusCount",
+    "MixinBlockExperience",
+    "MixinEnderMan",
+    "MixinExperienceOrb",
+    "MixinLivingEntityConstruct",
+    "MixinLivingEntityDrops",
+    "MixinRegaliaSlotsApiTriggersEquip",
+    "MixinServerLevelTick",
+    "MixinServerPlayerGameMode",
+    "MixinEnchantedCountIncreaseFunction",
+    "MixinEntitySelectorOptions",
+    "MixinInventory",
+    "MixinLivingEntity",
+    "MixinLivingEntityAttachments",
+    "MixinNbtPredicate",
+    "MixinPiglinAi",
+    "MixinPowderSnowBlock",
+    "MixinV1460"
+  ],
+  "client": [
+    "client.MixinClientLevelTick",
+    "client.MixinItemInHandRenderer",
+    "client.MixinItemStackTooltip"
+  ],
+  "minVersion": "0.8"
+}

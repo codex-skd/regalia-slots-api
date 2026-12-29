@@ -1,0 +1,167 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+    id 'maven-publish'
+    id 'idea'
+}
+
+tasks.named('wrapper', Wrapper).configure {
+    distributionType = Wrapper.DistributionType.BIN
+}
+
+repositories {
+    maven {
+        name = "Fuzs (Forge Config API Port)"
+        url = uri("https://raw.githubusercontent.com/Fuzss/modresources/main/maven/")
+    }
+}
+
+base {
+    archivesName = "${mod_id}-${minecraft_version}-fabric-${loader_version}"
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+    withSourcesJar()
+}
+
+sourceSets {
+    main {
+        java {
+            exclude 'top/theillusivec4/**'
+            exclude 'com/skd/regaliaslotsapi/compat/curios/**'
+            exclude 'com/skd/regaliaslotsapi/compat/curios/LegacyCurioMigration.java'
+            exclude 'com/skd/regaliaslotsapi/mixin/core/MixinCuriosApi.java'
+            exclude 'com/skd/regaliaslotsapi/common/integration/emi/**'
+            exclude 'com/skd/regaliaslotsapi/common/integration/jei/**'
+            exclude 'com/skd/regaliaslotsapi/common/integration/rei/**'
+            exclude 'com/skd/regaliaslotsapi/api/common/inventory/RegaliaSlotsApiResourceHandler.java'
+            exclude 'com/skd/regaliaslotsapi/common/capability/CombinedRegaliaSlotsApiResourceHandler.java'
+        }
+        resources {
+            srcDir 'src/generated/main/resources'
+            exclude 'META-INF/accesstransformer.cfg'
+            exclude 'META-INF/neoforge.mods.toml'
+            exclude 'META-INF/services/top.theillusivec4.curios.api.internal.services.*'
+        }
+    }
+    test {
+        resources {
+            srcDir 'src/generated/test/resources'
+        }
+    }
+    gametest {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+}
+
+loom {
+    accessWidenerPath = file("src/main/resources/${mod_id}.accesswidener")
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+        "${mod_id}_gametest" {
+            sourceSet sourceSets.gametest
+        }
+    }
+
+    runs {
+        gameTestServer {
+            server()
+            source sourceSets.gametest
+            vmArg "-Dfabric-api.gametest"
+            runDir "build/gametest"
+            ideConfigGenerated = false
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    api "fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${forgeconfigapiport_version}"
+}
+
+tasks.register('apiJar', Jar) {
+    archiveClassifier.set('api')
+    include 'com/skd/regaliaslotsapi/api/**/*'
+    from sourceSets.main.allSource
+    from sourceSets.main.output
+}
+
+processResources {
+    var replaceProperties = [
+            minecraft_version : minecraft_version,
+            loader_version    : loader_version,
+            mod_id            : mod_id,
+            mod_name          : mod_name,
+            license           : license,
+            issues_url        : issues_url,
+            version           : version,
+            mod_author        : mod_author,
+            mod_description   : mod_description,
+            sources_url       : sources_url
+    ]
+    inputs.properties replaceProperties
+    filesMatching("fabric.mod.json") {
+        expand replaceProperties
+    }
+}
+
+sourcesJar {
+    from(rootProject.file("COPYING.LESSER"))
+    from(rootProject.file("README.md"))
+    from(rootProject.file("CHANGELOG.md"))
+}
+
+jar {
+    from(rootProject.file("COPYING.LESSER"))
+    from(rootProject.file("README.md"))
+    from(rootProject.file("CHANGELOG.md"))
+}
+
+artifacts {
+    archives apiJar
+}
+
+test {
+    failOnNoDiscoveredTests = false
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+    options.compilerArgs << '-Xmaxerrs' << '5000'
+}
+
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+    }
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            artifactId base.archivesName.get()
+            from components.java
+            artifact apiJar
+        }
+    }
+
+    repositories {
+        maven {
+            url = "${System.getenv('MAVEN_URL')}"
+            credentials {
+                username = "${System.getenv('MAVEN_USER')}"
+                password = "${System.getenv('MAVEN_PASSWORD')}"
+            }
+        }
+    }
+}
