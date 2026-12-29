@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "regalia_slots_api:dynamic_slots_cosmetics_returned_when_shrinking",
+  "max_ticks": 100,
+  "setup_ticks": 1,
+  "required": true,
+  "structure": "minecraft:empty",
+  "padding": 12
+}
