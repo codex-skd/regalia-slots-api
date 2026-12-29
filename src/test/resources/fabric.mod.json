@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "regalia_slots_api_test",
+  "version": "1",
+  "name": "Regalia Slots API Test Mod",
+  "description": "A test mod for Regalia Slots API",
+  "authors": [
+    "C4"
+  ],
+  "license": "LGPL-3.0-or-later",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.skd.regaliaslotsapi.test.RegaliaSlotsApiTest"
+    ],
+    "client": [
+      "com.skd.regaliaslotsapi.test.RegaliaSlotsApiTest"
+    ],
+    "fabric-datagen": [
+      "com.skd.regaliaslotsapi.test.data.RegaliaSlotsApiTestDataGenerator"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.1.2",
+    "java": ">=25",
+    "fabric-api": "*",
+    "regalia_slots_api": "*"
+  }
+}
